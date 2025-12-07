@@ -24,24 +24,59 @@ logger = logging.getLogger(__name__)
 server_address = os.getenv('SERVER_ADDRESS', '127.0.0.1')
 client_id = str(uuid.uuid4())
 
-# LoRA trigger word mapping: { trigger_word: (lora_filename, strength) }
+# LoRA trigger word mapping: { trigger_word: lora_filename }
+# Default strength is 0.85, but can be overridden with trigger(strength) syntax
 LORA_TRIGGERS = {
-    "aliciavikander": ("zimage_aliciavikander_v1.safetensors", 1.0),
+    "aliciavikander": "zimage_aliciavikander_v1.safetensors",
     # Add more trigger words here as needed
-    # "pixelart": ("pixel_art_style_z_image_turbo.safetensors", 1.0),
+    # "pixelart": "pixel_art_style_z_image_turbo.safetensors",
 }
+
+# LoRA strength limits
+LORA_DEFAULT_STRENGTH = 0.85
+LORA_MIN_STRENGTH = 0.5
+LORA_MAX_STRENGTH = 2.0
 
 
 def detect_lora_from_prompt(prompt_text: str) -> tuple:
     """
-    Detect if prompt contains any LoRA trigger words.
+    Detect if prompt contains any LoRA trigger words with optional dynamic strength.
+    
+    Syntax:
+    - "aliciavikander" → uses default strength (0.85)
+    - "aliciavikander(1.0)" → uses strength 1.0
+    - "aliciavikander(0.7)" → uses strength 0.7
+    - Strength is clamped to 0.5-2.0 range
+    
     Returns (lora_name, lora_strength) if found, else (None, None)
     """
+    import re
     prompt_lower = prompt_text.lower()
-    for trigger, (lora_name, strength) in LORA_TRIGGERS.items():
-        if trigger in prompt_lower:
-            logger.info(f"Detected LoRA trigger word '{trigger}' in prompt")
+    
+    for trigger, lora_name in LORA_TRIGGERS.items():
+        # Pattern: trigger word optionally followed by (number)
+        # e.g., "aliciavikander" or "aliciavikander(1.0)" or "aliciavikander(0.85)"
+        pattern = rf'{re.escape(trigger)}(?:\(([0-9]*\.?[0-9]+)\))?'
+        match = re.search(pattern, prompt_lower)
+        
+        if match:
+            # Check if strength was specified in parentheses
+            strength_str = match.group(1)
+            if strength_str:
+                try:
+                    strength = float(strength_str)
+                    # Clamp to valid range
+                    strength = max(LORA_MIN_STRENGTH, min(LORA_MAX_STRENGTH, strength))
+                    logger.info(f"Detected LoRA trigger '{trigger}' with custom strength: {strength}")
+                except ValueError:
+                    strength = LORA_DEFAULT_STRENGTH
+                    logger.info(f"Detected LoRA trigger '{trigger}' with invalid strength, using default: {strength}")
+            else:
+                strength = LORA_DEFAULT_STRENGTH
+                logger.info(f"Detected LoRA trigger '{trigger}' with default strength: {strength}")
+            
             return (lora_name, strength)
+    
     return (None, None)
 
 

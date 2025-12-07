@@ -107,13 +107,23 @@ docker push your-registry/z-image-serverless:latest
 
 ### Auto-Trigger LoRAs
 
-Some LoRAs are automatically applied when their trigger word appears in the prompt:
+LoRAs are automatically applied when their trigger word appears in the prompt. You can optionally specify a custom strength using the syntax `trigger(strength)`.
 
-| Trigger Word | LoRA | Strength | Description |
-|--------------|------|----------|-------------|
-| `aliciavikander` | zimage_aliciavikander_v1.safetensors | 1.0 | Alicia Vikander style |
+| Trigger Word | LoRA | Default Strength | Description |
+|--------------|------|------------------|-------------|
+| `aliciavikander` | zimage_aliciavikander_v1.safetensors | 0.85 | Alicia Vikander style |
 
-**Example**: The prompt `"aliciavikander as a warrior princess"` will automatically use the Alicia Vikander LoRA.
+#### Dynamic Strength Syntax
+
+| Prompt Example | Strength Used |
+|----------------|---------------|
+| `aliciavikander as a warrior` | 0.85 (default) |
+| `aliciavikander(1.0) as a warrior` | 1.0 |
+| `aliciavikander(0.7) portrait` | 0.7 |
+| `aliciavikander(2.5) photo` | 2.0 (clamped to max) |
+| `aliciavikander(0.3) style` | 0.5 (clamped to min) |
+
+**Strength range**: 0.5 - 2.0 (values outside this range are automatically clamped)
 
 ### Manual LoRA Selection
 
