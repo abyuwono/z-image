@@ -105,7 +105,19 @@ docker push your-registry/z-image-serverless:latest
 
 ## 🎨 Using LoRA
 
-To use a LoRA model for style customization:
+### Auto-Trigger LoRAs
+
+Some LoRAs are automatically applied when their trigger word appears in the prompt:
+
+| Trigger Word | LoRA | Strength | Description |
+|--------------|------|----------|-------------|
+| `aliciavikander` | zimage_aliciavikander_v1.safetensors | 1.0 | Alicia Vikander style |
+
+**Example**: The prompt `"aliciavikander as a warrior princess"` will automatically use the Alicia Vikander LoRA.
+
+### Manual LoRA Selection
+
+To manually specify a LoRA model:
 
 ```json
 {
@@ -117,8 +129,12 @@ To use a LoRA model for style customization:
 }
 ```
 
-Pre-included LoRA:
-- `pixel_art_style_z_image_turbo.safetensors` - Pixel art style
+### Pre-included LoRAs
+
+| LoRA File | Description |
+|-----------|-------------|
+| `pixel_art_style_z_image_turbo.safetensors` | Pixel art style |
+| `zimage_aliciavikander_v1.safetensors` | Alicia Vikander (trigger: `aliciavikander`) |
 
 ## 📊 Performance
 

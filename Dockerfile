@@ -75,9 +75,14 @@ RUN echo "Downloading VAE..." && \
     -O /ComfyUI/models/vae/ae.safetensors
 
 # Optional: Pixel Art Style LoRA (can be enabled via API)
-RUN echo "Downloading LoRA (optional)..." && \
+RUN echo "Downloading Pixel Art LoRA (optional)..." && \
     wget --progress=dot:giga https://huggingface.co/tarn59/pixel_art_style_lora_z_image_turbo/resolve/main/pixel_art_style_z_image_turbo.safetensors \
     -O /ComfyUI/models/loras/pixel_art_style_z_image_turbo.safetensors || echo "LoRA download failed, continuing..."
+
+# Alicia Vikander LoRA - trigger word: aliciavikander
+RUN echo "Downloading Alicia Vikander LoRA..." && \
+    wget --progress=dot:giga "https://huggingface.co/malcolmrey/zimage/resolve/main/zimage_aliciavikander_v1.safetensors?download=true" \
+    -O /ComfyUI/models/loras/zimage_aliciavikander_v1.safetensors || echo "Alicia Vikander LoRA download failed, continuing..."
 
 # Copy handler and workflow files
 COPY . .

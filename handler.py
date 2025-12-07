@@ -24,6 +24,26 @@ logger = logging.getLogger(__name__)
 server_address = os.getenv('SERVER_ADDRESS', '127.0.0.1')
 client_id = str(uuid.uuid4())
 
+# LoRA trigger word mapping: { trigger_word: (lora_filename, strength) }
+LORA_TRIGGERS = {
+    "aliciavikander": ("zimage_aliciavikander_v1.safetensors", 1.0),
+    # Add more trigger words here as needed
+    # "pixelart": ("pixel_art_style_z_image_turbo.safetensors", 1.0),
+}
+
+
+def detect_lora_from_prompt(prompt_text: str) -> tuple:
+    """
+    Detect if prompt contains any LoRA trigger words.
+    Returns (lora_name, lora_strength) if found, else (None, None)
+    """
+    prompt_lower = prompt_text.lower()
+    for trigger, (lora_name, strength) in LORA_TRIGGERS.items():
+        if trigger in prompt_lower:
+            logger.info(f"Detected LoRA trigger word '{trigger}' in prompt")
+            return (lora_name, strength)
+    return (None, None)
+
 
 def queue_prompt(prompt):
     """Queue a prompt to ComfyUI server"""
@@ -131,6 +151,14 @@ def handler(job):
     batch_size = job_input.get("batch_size", 1)
     lora_name = job_input.get("lora_name", None)
     lora_strength = job_input.get("lora_strength", 1.0)
+    
+    # Auto-detect LoRA from prompt trigger words if not explicitly specified
+    if not lora_name:
+        auto_lora, auto_strength = detect_lora_from_prompt(text_prompt)
+        if auto_lora:
+            lora_name = auto_lora
+            lora_strength = auto_strength
+            logger.info(f"Auto-detected LoRA: {lora_name} (strength={lora_strength})")
     
     # If seed is -1, generate random seed
     if seed == -1:

@@ -3,9 +3,15 @@
 # Exit immediately if a command exits with a non-zero status.
 set -e
 
-# Start ComfyUI in the background
+# Start ComfyUI in the background with optimizations
 echo "Starting ComfyUI in the background..."
-python /ComfyUI/main.py --listen &
+python /ComfyUI/main.py \
+    --listen \
+    --disable-auto-launch \
+    --dont-print-server \
+    --preview-method none \
+    --cuda-device 0 \
+    --highvram &
 
 # Wait for ComfyUI to be ready
 echo "Waiting for ComfyUI to be ready..."
